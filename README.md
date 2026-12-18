@@ -68,6 +68,8 @@ After installing/removing brew packages, refresh the Brewfile:
 brew bundle dump --file=Brewfile --force
 ```
 
+To see what's installed but missing from the Brewfile (read-only): `./scripts/brew-drift.sh`.
+
 ## CLI stack
 
 - **Prompt/shell**: starship, fzf (Ctrl+T files, Alt+C cd), zoxide (`z`), atuin (Ctrl+R history)
