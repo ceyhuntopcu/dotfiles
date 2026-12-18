@@ -13,7 +13,7 @@ import { findRoutedModel } from "./routed-model.ts";
 import { watchTerminalBackground } from "./terminal-background.ts";
 import { type ChatMessageStyle, styleChatMessages } from "./ui/chat-messages.ts";
 import { computeBoxColors, type ReadBoxColors, resolveTerminalBackground } from "./ui/colors.ts";
-import { createFooter } from "./ui/footer.ts";
+import { createBusyLine, createFooter } from "./ui/footer.ts";
 import { findPiContainers, padPiContainers } from "./ui/padded-containers.ts";
 import { LEFT_MARGIN, PromptBoxEditor, type RenderStatus } from "./ui/prompt-box-editor.ts";
 import { readScrollbarPadding } from "./ui/scrollbar-padding.ts";
@@ -132,10 +132,12 @@ export default function promptBox(pi: ExtensionAPI): void {
 			const level = (routedModel?.model.reasoning && routedModel.thinkingLevel) || pi.getThinkingLevel();
 			return ctx.ui.theme.colors[LEVEL_TOKENS[level]];
 		};
-		ctx.ui.setFooter((tui, theme, footerData) => {
+		const readIndent = () => LEFT_MARGIN + boxEditor.getPaddingX();
+		ctx.ui.setFooter((tui, theme, footerData) => createFooter(ctx, tui, theme, footerData, readIndent));
+		ctx.ui.setWidget("prompt-box-busy", (_tui, theme) => {
 			const readWorkingMessage = () => shimmer(workingMessage, theme);
-			return createFooter(ctx, tui, theme, footerData, () => LEFT_MARGIN + boxEditor.getPaddingX(),
-				() => boxEditor.readBusyMessage(readWorkingMessage), readBusyColor, readBackground);
+			return createBusyLine(theme, readIndent, () => boxEditor.readBusyMessage(readWorkingMessage), readBusyColor,
+				readBackground);
 		});
 	});
 
