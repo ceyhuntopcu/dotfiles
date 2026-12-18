@@ -11,7 +11,7 @@ local function foreground(ctx)
 end
 
 -- The session ID an agent recorded for this pane in ~/.local/state/rex-agents/<block>.<agent>,
--- written by ~/.pi/agent/extensions/rex-agent-session.ts
+-- written by ~/.pi/agent/extensions/rex-agent-session.ts and dotfiles/scripts/rex-codex-session.sh
 local function recorded(ctx, agent)
 	local f = io.open(home .. "/.local/state/rex-agents/" .. ctx.block_id:gsub("^block:", "") .. "." .. agent)
 	if not f then
@@ -33,6 +33,10 @@ local agents = {
 		local s = rex.json.decode(f:read("*a"))
 		f:close()
 		return s and s.sessionId and ("claude --resume " .. s.sessionId .. " --fork-session")
+	end,
+	codex = function(ctx)
+		local id = recorded(ctx, "codex")
+		return id and ("codex fork " .. id)
 	end,
 	pi = function(ctx)
 		local id = recorded(ctx, "pi")
@@ -88,7 +92,7 @@ end
 rex.action({
 	name = "fork_agent_split",
 	title = "Fork Agent in Pane",
-	keywords = "agent fork claude pi split pane",
+	keywords = "agent fork claude codex pi split pane",
 	run = function(ctx)
 		return split_right(ctx, fork_options(ctx))
 	end,
@@ -97,7 +101,7 @@ rex.action({
 rex.action({
 	name = "fork_agent_float",
 	title = "Fork Agent in Floating Pane",
-	keywords = "agent fork claude pi float floating pane",
+	keywords = "agent fork claude codex pi float floating pane",
 	run = function(ctx)
 		return float(bottom_right, fork_options(ctx))
 	end,
