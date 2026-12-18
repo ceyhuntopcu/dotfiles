@@ -1,7 +1,8 @@
 /**
- * One-line footer, starting one column right of the prompt box: Pi's busy indicator while it works, then aligned
- * right the statuses of other extensions, the working folder's name and git branch as `dotfiles  ⎇ main`, and the
- * context used, and an empty line below it to keep it off the terminal's bottom edge.
+ * One-line footer, starting one column right of the prompt box: the working folder's name and the git branch as
+ * `dotfiles  ⎇ main`, after Pi's busy indicator while it works, then the
+ * statuses of other extensions and the context used aligned right, and an empty line below it to keep it off the
+ * terminal's bottom edge.
  */
 
 import { homedir } from "node:os";
@@ -34,11 +35,11 @@ export function createFooter(
 			const busyMessage = readBusyMessage();
 			const location = theme.fg("muted", formatFolder(ctx.cwd)) + (branch ? `  ${theme.fg("accent", `⎇ ${branch}`)}` : "");
 			const label = busyMessage
-				? `${renderBusyBar(readBusyColor(), readBackground(), theme.getColorMode())} ${busyMessage}`
-				: "";
+				? `${renderBusyBar(readBusyColor(), readBackground(), theme.getColorMode())} ${busyMessage}  ${location}`
+				: location;
 			const available = width - indent - 1;
 			const context = formatContext(ctx, theme);
-			const right = truncateToWidth([statuses, location, context].filter(Boolean).join("  "), available, theme.fg("dim", "..."));
+			const right = truncateToWidth([statuses, context].filter(Boolean).join("  "), available, theme.fg("dim", "..."));
 			const rightWidth = visibleWidth(right);
 			const left = truncateToWidth(label, Math.max(0, available - rightWidth - (rightWidth && 1)), theme.fg("dim", "..."));
 			const gap = " ".repeat(Math.max(0, available - visibleWidth(left) - rightWidth));
