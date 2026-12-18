@@ -2,14 +2,23 @@
   "mcpServers": {
     "chrome-devtools": {
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest"],
-      "description": "A separate, clean Chrome for QA and debugging pages: snapshots, clicks, console, network, screenshots"
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest"
+      ],
+      "description": "A separate, clean Chrome for QA and debugging pages: snapshots, clicks, console, network, screenshots",
+      "exposure": "deferred"
     },
     "chrome-real": {
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest", "--autoConnect"],
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--autoConnect"
+      ],
       "description": "The user's own logged-in Chrome; needs remote debugging on at chrome://inspect/#remote-debugging",
-      "enabled": false
+      "enabled": false,
+      "exposure": "deferred"
     }
   }
 }
