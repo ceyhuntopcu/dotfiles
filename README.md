@@ -15,6 +15,7 @@ lazygit/    # lazygit config + delta split script
 mise/       # mise global tools (node lts)
 television/ # television config + cable channels
 claude/     # Claude Code (~/.claude: explorer subagent + Twilight themes — settings stay local for secrets)
+pi/         # Pi coding agent (~/.pi/agent: settings, keybindings, extensions, MCP; rules link to ~/.agents/AGENTS.md)
 rectangle/  # Rectangle window manager (exported config, not stowed — import via app)
 scripts/    # Helper scripts (Biome format hook used by Claude Code settings)
 Brewfile    # Homebrew packages and casks (`brew bundle dump` output)
@@ -24,11 +25,23 @@ Brewfile    # Homebrew packages and casks (`brew bundle dump` output)
 
 ```bash
 brew bundle            # install everything in Brewfile
-stow zsh starship ghostty zed agents claude git lazygit mise television
+stow zsh starship ghostty zed agents claude git lazygit mise television pi
 
 # Claude Code shares the same global rules — point its file at the stowed one:
 ln -sf ~/.agents/AGENTS.md ~/.claude/CLAUDE.md
 ```
+
+### Pi
+
+```bash
+npm install -g @earendil-works/pi-coding-agent
+(cd pi/.pi/agent/extensions/subagents && npm ci)   # extension dependencies
+pi                                                 # installs the packages in settings.json
+```
+
+Inside Pi, run `/login` for openai-codex. Claude models go through Claude Code's own login.
+`chrome-real` in `mcp.json` is off by default: turn on remote debugging at
+`chrome://inspect/#remote-debugging`, then enable it with `/mcp`.
 
 Rectangle isn't stow-shaped — import `rectangle/RectangleConfig.json` from the app's settings.
 

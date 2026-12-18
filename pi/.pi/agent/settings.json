@@ -1,0 +1,38 @@
+{
+  "lastChangelogVersion": "1.10.0",
+  "defaultProvider": "claude-code",
+  "defaultModel": "claude-opus-5-5",
+  "defaultThinkingLevel": "high",
+  "collapseChangelog": true,
+  "enableInstallTelemetry": false,
+  "compaction": {
+    "enabled": true
+  },
+  "enabledModels": [
+    "claude-code/claude-opus-5-5",
+    "claude-code/claude-fable-5-2",
+    "claude-code/claude-sonnet-5-5",
+    "openai-codex/gpt-6.3-astra",
+    "openai-codex/gpt-6.2-sol",
+    "openai-codex/gpt-6.1-terra"
+  ],
+  "hideThinkingBlock": true,
+  "httpIdleTimeoutMs": 30000,
+  "theme": "system",
+  "packages": [
+    "https://github.com/earendil-works/pi-claude-code",
+    "npm:pi-web-access"
+  ],
+  "editorPaddingX": 0,
+  "outputPad": 1,
+  "showHardwareCursor": true,
+  "quietStartup": "header",
+  "defaultProjectTrust": "always",
+  "terminal": {
+    "showTerminalProgress": false
+  },
+  "radiusIntroShown": true,
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0"
+  }
+}

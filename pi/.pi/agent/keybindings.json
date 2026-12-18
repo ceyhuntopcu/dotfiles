@@ -1,0 +1,8 @@
+{
+  "app.model.cycleForward": "shift+tab",
+  "app.models.toggleProvider": "ctrl+t",
+  "app.session.togglePath": "ctrl+t",
+  "app.thinking.cycle": "ctrl+t",
+  "app.thinking.toggle": "ctrl+r",
+  "app.tree.filter.noTools": []
+}

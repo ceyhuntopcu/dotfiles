@@ -17,3 +17,18 @@ settings.local.json
 *.local.json
 .env
 .env.*
+
+# Pi: secrets, sessions, installed packages and extension deps
+pi/.pi/agent/auth.json
+pi/.pi/agent/trust.json
+pi/.pi/agent/models-store.json
+pi/.pi/agent/mcp*
+!pi/.pi/agent/mcp.json
+pi/.pi/agent/sessions/
+pi/.pi/agent/workflows/
+pi/.pi/agent/git/
+pi/.pi/agent/npm/
+pi/.pi/pi-acp/
+node_modules/
+# Pi's per-project artifacts and todos created when Pi runs in this repo
+/.pi/

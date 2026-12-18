@@ -1,0 +1,35 @@
+{
+  "name": "pi-artifacts",
+  "version": "0.1.0",
+  "description": "Pi extension for generating, previewing, validating, and publishing self-contained artifacts.",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "artifacts",
+    "cloudflare",
+    "geist"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "skills": [
+      "./skills/artifact-designer"
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "tsx": "latest",
+    "typescript": "latest",
+    "wrangler": "^4.103.0"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  }
+}
