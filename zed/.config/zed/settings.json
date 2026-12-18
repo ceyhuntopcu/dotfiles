@@ -7,6 +7,7 @@
 // custom settings, run the `open default settings` command
 // from the command palette or from `Zed` application menu.
 {
+  "disable_ai": false,
   "markdown_preview": {
     "font_family": "Inter"
   },
@@ -28,8 +29,8 @@
   },
   "theme": {
     "mode": "system",
-    "light": "Claude Light",
-    "dark": "Claude Dark"
+    "light": "Newsprint Fog",
+    "dark": "Charcoal Atelier"
   },
   "auto_install_extensions": {
     "catppuccin": true
@@ -39,10 +40,8 @@
     "light": "JetBrains New UI Icons (Light)",
     "dark": "JetBrains New UI Icons (Dark)"
   },
-  // Borderless look (matches the vscode workbench.colorCustomizations setup):
-  // hide the panel/tab/sidebar divider lines by making them transparent.
+  // Mostly borderless: keep the main dividers (file tree | code) but hide the secondary lines.
   "experimental.theme_overrides": {
-    "border": "#00000000",
     "border.variant": "#00000000"
   },
   "vertical_scroll_margin": 6,
@@ -102,7 +101,7 @@
     "button": false,
     "font_family": "Berkeley Mono",
     "font_fallbacks": ["JetBrainsMono Nerd Font Mono"],
-    "blinking": "on",
+    "blinking": "off",
     "default_height": 460,
     "cursor_shape": "bar"
   },
@@ -239,5 +238,11 @@
     "JavaScript": { "language_servers": ["!biome", "..."] },
     "JSON": { "language_servers": ["!biome", "..."] },
     "JSONC": { "language_servers": ["!biome", "..."] }
+  },
+  "context_servers": {
+    "posthog": {
+      "enabled": true,
+      "url": "https://mcp.posthog.com/mcp"
+    }
   }
 }
