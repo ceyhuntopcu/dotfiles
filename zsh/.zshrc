@@ -1,3 +1,6 @@
+# Agents and pipes get only .zshenv; everything below is for a person at a terminal.
+[[ -t 0 && -t 1 && -z $CLAUDECODE ]] || return
+
 export STARSHIP_CONFIG=~/.config/starship/starship.toml
 eval "$(starship init zsh)"
 
@@ -7,21 +10,6 @@ bindkey "^[[1;9C" end-of-line             # cmd+right
 bindkey "^[^?"    backward-kill-word      # option+backspace
 bindkey "^[d"     kill-word               # option+delete (fn+option+backspace)
 bindkey "^U"      backward-kill-line      # cmd+backspace (kill to line start)
-
-export DOTENV_ENV=development
-export PATH="$HOME/.local/bin:$PATH"
-
-# macOS hands each process only 256 open files. The dev servers watch thousands of
-# folders, so they intermittently die with "EMFILE: too many open files".
-ulimit -n 65536
-
-# pnpm
-export PNPM_HOME="$HOME/Library/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
 
 # CLI tool aliases
 alias cat='bat --paging=never'
@@ -102,12 +90,6 @@ codex() {
   [[ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" == Dark ]] && theme=OpenCode-Dark
   GITHUB_PERSONAL_ACCESS_TOKEN="$(gh auth token 2>/dev/null)" command codex -c tui.theme="$theme" "$@"
 }
-
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-
-export EDITOR="/Applications/Zed.app/Contents/MacOS/cli --wait"
-export VISUAL="/Applications/Zed.app/Contents/MacOS/cli --wait"
 
 alias lg="lazygit"
 
