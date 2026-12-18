@@ -1,8 +1,8 @@
 /**
  * One-line footer, starting one column right of the prompt box: the working folder's name and the git branch as
- * `dotfiles  ⎇ main`, then the statuses of other extensions and the context used aligned right, and an empty
- * line below it to keep it off the terminal's bottom edge. Pi's busy indicator goes above the box, see
- * `createBusyLine`.
+ * `dotfiles  ⎇ main`, replaced by Pi's busy indicator while it works, then the
+ * statuses of other extensions and the context used aligned right, and an empty line below it to keep it off the
+ * terminal's bottom edge.
  */
 
 import { homedir } from "node:os";
@@ -18,6 +18,9 @@ export function createFooter(
 	theme: Theme,
 	footerData: ReadonlyFooterDataProvider,
 	readIndent: () => number,
+	readBusyMessage: () => string | undefined,
+	readBusyColor: () => Color,
+	readBackground: () => Color,
 ): Component & { dispose(): void } {
 	return {
 		dispose: footerData.onBranchChange(() => tui.requestRender()),
@@ -29,41 +32,19 @@ export function createFooter(
 				.map(([, text]) => text.replace(/\s+/g, " ").trim())
 				.join(" ");
 			const branch = footerData.getGitBranch();
+			const busyMessage = readBusyMessage();
 			const location = theme.fg("muted", formatFolder(ctx.cwd)) + (branch ? `  ${theme.fg("accent", `⎇ ${branch}`)}` : "");
+			const label = busyMessage
+				? `${renderBusyBar(readBusyColor(), readBackground(), theme.getColorMode())} ${busyMessage}`
+				: location;
 			const available = width - indent - 1;
 			const context = formatContext(ctx, theme);
 			const right = truncateToWidth([statuses, context].filter(Boolean).join("  "), available, theme.fg("dim", "..."));
 			const rightWidth = visibleWidth(right);
-			const left = truncateToWidth(location, Math.max(0, available - rightWidth - (rightWidth && 1)), theme.fg("dim", "..."));
+			const left = truncateToWidth(label, Math.max(0, available - rightWidth - (rightWidth && 1)), theme.fg("dim", "..."));
 			const gap = " ".repeat(Math.max(0, available - visibleWidth(left) - rightWidth));
 
 			return [" ".repeat(indent) + left + gap + right, ""];
-		},
-	};
-}
-
-/**
- * Pi's busy indicator on its own line above the prompt box, lined up with the footer, as `━━━━ Whimming...`.
- * It renders no line while Pi is idle, so the footer below never changes.
- */
-export function createBusyLine(
-	theme: Theme,
-	readIndent: () => number,
-	readBusyMessage: () => string | undefined,
-	readBusyColor: () => Color,
-	readBackground: () => Color,
-): Component {
-	return {
-		invalidate() {},
-		render(width: number): string[] {
-			const busyMessage = readBusyMessage();
-			if (!busyMessage)
-				return [];
-
-			// Pi pads the widget area by one column, which the footer adds itself
-			const indent = readIndent();
-			const line = `${renderBusyBar(readBusyColor(), readBackground(), theme.getColorMode())} ${busyMessage}`;
-			return [" ".repeat(indent) + truncateToWidth(line, Math.max(0, width - indent - 1), theme.fg("dim", "..."))];
 		},
 	};
 }
