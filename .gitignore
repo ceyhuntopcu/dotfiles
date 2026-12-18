@@ -32,3 +32,6 @@ pi/.pi/pi-acp/
 node_modules/
 # Pi's per-project artifacts and todos created when Pi runs in this repo
 /.pi/
+
+# Rex: per-machine golden ratio toggle
+rex/.config/rex/golden_ratio.enabled
