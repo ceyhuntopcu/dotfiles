@@ -1,6 +1,6 @@
 /**
  * One-line footer, starting one column right of the prompt box: the working folder's name and the git branch as
- * `dotfiles  ⎇ main`, after Pi's busy indicator while it works, then the
+ * `dotfiles  ⎇ main`, then Pi's busy indicator while it works, then the
  * statuses of other extensions and the context used aligned right, and an empty line below it to keep it off the
  * terminal's bottom edge.
  */
@@ -35,7 +35,7 @@ export function createFooter(
 			const busyMessage = readBusyMessage();
 			const location = theme.fg("muted", formatFolder(ctx.cwd)) + (branch ? `  ${theme.fg("accent", `⎇ ${branch}`)}` : "");
 			const label = busyMessage
-				? `${renderBusyBar(readBusyColor(), readBackground(), theme.getColorMode())} ${busyMessage}  ${location}`
+				? `${location}   ${renderBusyBar(readBusyColor(), readBackground(), theme.getColorMode())} ${busyMessage}`
 				: location;
 			const available = width - indent - 1;
 			const context = formatContext(ctx, theme);
