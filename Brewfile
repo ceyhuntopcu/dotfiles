@@ -40,6 +40,8 @@ brew "starship"
 brew "stow"
 # Command-line interface for running and interacting with Temporal Server and UI
 brew "temporal"
+# Extremely fast Python package installer and project manager, written in Rust
+brew "uv"
 # CLI for Git worktree management, designed for parallel AI agent workflows
 brew "worktrunk"
 # Pluggable terminal workspace, with terminal multiplexer as the base feature
@@ -57,5 +59,7 @@ cask "font-jetbrains-mono-nerd-font"
 cask "gcloud-cli"
 # Open-source code editor
 cask "visual-studio-code"
+# Pi coding agent
+npm "@earendil-works/pi-coding-agent"
 npm "corepack"
 npm "vercel"
