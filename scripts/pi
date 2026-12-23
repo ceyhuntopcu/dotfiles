@@ -1,0 +1,5 @@
+#!/bin/sh
+# mise hides global npm tools when a project pins another Node, so run Pi with the Node it's installed under.
+# Calling it by path leaves PATH alone: commands Pi runs still get the project's Node.
+bin="$HOME/.local/share/mise/installs/node/lts/bin"
+exec "$bin/node" "$bin/pi" "$@"

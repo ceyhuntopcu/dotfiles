@@ -36,6 +36,7 @@ ln -sf ~/.agents/AGENTS.md ~/.claude/CLAUDE.md
 
 ```bash
 npm install -g @earendil-works/pi-coding-agent
+ln -sf "$PWD/scripts/pi" ~/.local/bin/pi            # makes pi work in repos that pin another Node
 (cd pi/.pi/agent/extensions/subagents && npm ci)   # extension dependencies
 pi                                                 # installs the packages in settings.json
 ```
