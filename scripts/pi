@@ -2,4 +2,7 @@
 # mise hides global npm tools when a project pins another Node, so run Pi with the Node it's installed under.
 # Calling it by path leaves PATH alone: commands Pi runs still get the project's Node.
 bin="$HOME/.local/share/mise/installs/node/lts/bin"
+# A project's Node can carry an older Claude Code that lacks the newest models, so always use Homebrew's.
+brew_claude=/opt/homebrew/bin/claude
+[ -x "$brew_claude" ] && export PI_CLAUDE_CODE_COMMAND="${PI_CLAUDE_CODE_COMMAND:-$brew_claude}"
 exec "$bin/node" "$bin/pi" "$@"
