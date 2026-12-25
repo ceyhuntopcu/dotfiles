@@ -1,5 +1,6 @@
 {
   "style": "hybrid",
   "thinking": false,
-  "working": false
+  "working": false,
+  "custom_tools": { "exclude": ["todo", "ask_user"] }
 }

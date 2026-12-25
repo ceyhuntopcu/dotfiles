@@ -1,6 +1,6 @@
 /**
- * Command palette on ctrl+p: one fuzzy-searched list of models and skills in an overlay.
- * Picking a model switches to it; picking a skill puts `/skill:name ` in the prompt.
+ * Command palette on ctrl+p: one fuzzy-searched list of actions, recent chats, models and skills in an overlay.
+ * Picking an action runs it, a chat opens and a model is switched to; a skill puts `/skill:name ` in the prompt.
  */
 
 import type { ExtensionAPI, ExtensionContext, KeybindingsManager, Theme } from "@earendil-works/pi-coding-agent";
@@ -14,14 +14,24 @@ import {
 	visibleWidth,
 } from "@earendil-works/pi-tui";
 
+import { formatAge, recentChats } from "./shared/recent-chats.ts";
+
 type Model = NonNullable<ExtensionContext["model"]>;
 
 type Entry =
+	| { kind: "action" | "chat"; label: string; detail: string; command: string }
 	| { kind: "model"; label: string; detail: string; model: Model }
 	| { kind: "skill"; label: string; detail: string };
 
 const MAX_VISIBLE = 12;
-const KIND_WIDTH = 6;
+const KIND_WIDTH = 8;
+const MAX_CHATS = 5;
+
+const ACTIONS: Entry[] = [
+	{ kind: "action", label: "New chat", detail: "Start fresh in this folder", command: "/open-chat new" },
+	{ kind: "action", label: "Usage limits", detail: "/usage", command: "/usage" },
+	{ kind: "action", label: "Check for updates", detail: "/updates", command: "/updates" },
+];
 
 export default function commandPalette(pi: ExtensionAPI): void {
 	pi.registerShortcut("ctrl+p", {
@@ -30,8 +40,17 @@ export default function commandPalette(pi: ExtensionAPI): void {
 			if (!ctx.hasUI)
 				return;
 
+			const chats = await recentChats(ctx.sessionManager.getSessionDir(), ctx.sessionManager.getSessionFile(), MAX_CHATS)
+				.catch(() => []);
+			const entries = [
+				...ACTIONS,
+				...chats.map((chat): Entry => (
+					{ kind: "chat", label: chat.name, detail: formatAge(chat.modifiedAt), command: `/open-chat ${chat.path}` }
+				)),
+				...listEntries(pi, ctx),
+			];
 			const picked = await ctx.ui.custom<Entry | undefined>(
-				(tui, theme, keybindings, done) => new Palette(tui, theme, keybindings, listEntries(pi, ctx), done),
+				(tui, theme, keybindings, done) => new Palette(tui, theme, keybindings, entries, done),
 				{ overlay: true, overlayOptions: { anchor: "top-center", width: "60%", minWidth: 50, offsetY: 2 } },
 			);
 
@@ -40,6 +59,8 @@ export default function commandPalette(pi: ExtensionAPI): void {
 					ctx.ui.notify(`No API key for ${picked.model.provider}/${picked.model.id}`, "error");
 			} else if (picked?.kind === "skill") {
 				ctx.ui.setEditorText(`/${picked.label} `);
+			} else if (picked) {
+				pi.sendUserMessage(picked.command, { expandPromptTemplates: true, deliverAs: "followUp" });
 			}
 		},
 	});
@@ -83,7 +104,7 @@ class Palette implements Component, Focusable {
 		this.filtered = entries;
 		this.input = new Input({
 			prompt: "",
-			placeholder: "Search models and skills",
+			placeholder: "Search actions, chats, models and skills",
 			placeholderStyle: (text) => theme.fg("dim", text),
 		});
 	}

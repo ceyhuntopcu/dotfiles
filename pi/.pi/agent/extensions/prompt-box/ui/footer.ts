@@ -1,6 +1,6 @@
 /**
  * One-line footer, starting one column right of the prompt box: the working folder's name and the git branch as
- * `dotfiles  ⎇ main`, replaced by Pi's busy indicator while it works, then the
+ * `dotfiles  ⎇ main  3 files +42 −8`, with the uncommitted changes, replaced by Pi's busy indicator while it works, then the
  * statuses of other extensions and the context used aligned right, and an empty line below it to keep it off the
  * terminal's bottom edge.
  */
@@ -10,6 +10,7 @@ import { basename } from "node:path";
 import type { ExtensionContext, ReadonlyFooterDataProvider, Theme } from "@earendil-works/pi-coding-agent";
 import { type Color, type Component, type TUI, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 
+import type { GitChanges } from "../git-changes.ts";
 import { renderBusyBar } from "./busy-bar.ts";
 
 export function createFooter(
@@ -21,6 +22,7 @@ export function createFooter(
 	readBusyMessage: () => string | undefined,
 	readBusyColor: () => Color,
 	readBackground: () => Color,
+	readChanges: () => GitChanges | undefined,
 ): Component & { dispose(): void } {
 	return {
 		dispose: footerData.onBranchChange(() => tui.requestRender()),
@@ -33,7 +35,8 @@ export function createFooter(
 				.join(" ");
 			const branch = footerData.getGitBranch();
 			const busyMessage = readBusyMessage();
-			const location = theme.fg("muted", formatFolder(ctx.cwd)) + (branch ? `  ${theme.fg("accent", `⎇ ${branch}`)}` : "");
+			const location = theme.fg("muted", formatFolder(ctx.cwd)) + (branch ? `  ${theme.fg("accent", `⎇ ${branch}`)}` : "")
+				+ formatChanges(readChanges(), theme);
 			const label = busyMessage
 				? `${renderBusyBar(readBusyColor(), readBackground(), theme.getColorMode())} ${busyMessage}`
 				: location;
@@ -47,6 +50,16 @@ export function createFooter(
 			return [" ".repeat(indent) + left + gap + right, ""];
 		},
 	};
+}
+
+function formatChanges(changes: GitChanges | undefined, theme: Theme): string {
+	if (!changes?.files)
+		return "";
+
+	const files = theme.fg("dim", `${changes.files} ${changes.files === 1 ? "file" : "files"}`);
+	const added = changes.added ? ` ${theme.fg("success", `+${changes.added}`)}` : "";
+	const removed = changes.removed ? ` ${theme.fg("error", `−${changes.removed}`)}` : "";
+	return `  ${files}${added}${removed}`;
 }
 
 /**

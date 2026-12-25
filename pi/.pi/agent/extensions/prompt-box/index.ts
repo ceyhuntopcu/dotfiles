@@ -8,6 +8,7 @@ import type { ExtensionAPI, Theme, ThemeToken } from "@earendil-works/pi-coding-
 import type { RgbColor, TUI } from "@earendil-works/pi-tui";
 
 import { getConfigFilePath, loadConfigFile, resolvePromptStyle } from "./config.ts";
+import { watchGitChanges } from "./git-changes.ts";
 import { findPromptThinkingLevel } from "./prompt-thinking-level.ts";
 import { findRoutedModel } from "./routed-model.ts";
 import { watchTerminalBackground } from "./terminal-background.ts";
@@ -40,6 +41,7 @@ export default function promptBox(pi: ExtensionAPI): void {
 	let restoreChatMessages: (() => void) | undefined;
 	let stopWatchingBackground: (() => void) | undefined;
 	let workingMessage = pickWorkingMessage();
+	const readGitChanges = watchGitChanges(pi);
 
 	pi.on("turn_start", () => {
 		workingMessage = pickWorkingMessage();
@@ -135,7 +137,7 @@ export default function promptBox(pi: ExtensionAPI): void {
 		ctx.ui.setFooter((tui, theme, footerData) => {
 			const readWorkingMessage = () => shimmer(workingMessage, theme);
 			return createFooter(ctx, tui, theme, footerData, () => LEFT_MARGIN + boxEditor.getPaddingX(),
-				() => boxEditor.readBusyMessage(readWorkingMessage), readBusyColor, readBackground);
+				() => boxEditor.readBusyMessage(readWorkingMessage), readBusyColor, readBackground, readGitChanges);
 		});
 	});
 

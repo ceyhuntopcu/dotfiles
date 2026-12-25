@@ -1,15 +1,20 @@
 /**
  * Start screen of a new chat, in place of Pi's header: the logo's three pieces drop into place once, above the
- * last three chats in this folder. It goes away with the first message.
+ * last three chats in this folder, which open with 1, 2, 3 or a click. It goes away with the first message.
  */
 
-import { execFile } from "node:child_process";
-import { readdir, stat } from "node:fs/promises";
-import { join } from "node:path";
-import type { ExtensionAPI, Theme } from "@earendil-works/pi-coding-agent";
-import { type Component, type TUI, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
+import { CustomEditor, type ExtensionAPI, type Theme } from "@earendil-works/pi-coding-agent";
+import {
+	type Component,
+	type TUI,
+	type TuiMouseEvent,
+	type TuiMouseEventResult,
+	truncateToWidth,
+	visibleWidth,
+} from "@earendil-works/pi-tui";
 
-type Chat = { name: string; modifiedAt: number };
+import { type Chat, formatAge, recentChats } from "./shared/recent-chats.ts";
+
 type Piece = { color: string; cells: [row: number, column: number][] };
 
 // In drop order; the colors are those of Pi's own logo.
@@ -32,39 +37,48 @@ const TOTAL_FRAMES = DROP_FRAMES * PIECES.length;
 const RESERVED_ROWS = 11;
 const LIST_WIDTH = 56;
 const MAX_CHATS = 3;
-// Subagents' chats are skipped, so a few more files than shown may be read.
-const MAX_FILES_READ = 20;
 
 export default function (pi: ExtensionAPI) {
 	let screen: StartScreen | undefined;
+	let stopListening: (() => void) | undefined;
+	const openChat = (chat: Chat) => pi.sendUserMessage(`/open-chat ${chat.path}`, { expandPromptTemplates: true });
 
 	pi.on("session_start", (event, ctx) => {
 		if (ctx.mode !== "tui") return;
 		const isNew = !ctx.sessionManager.getEntries().some((entry) => entry.type === "message");
 		ctx.ui.setHeader((tui, theme) => {
-			screen = new StartScreen(tui, theme, isNew, isNew && event.reason !== "reload");
+			screen = new StartScreen(tui, theme, isNew, isNew && event.reason !== "reload", openChat);
 			return screen;
 		});
 		if (!isNew) return;
 		const target = screen;
-		void recentChats(ctx.sessionManager.getSessionDir(), ctx.sessionManager.getSessionFile())
+		stopListening = ctx.ui.onTerminalInput((data) => {
+			const chat = /^[1-9]$/.test(data) && ctx.ui.getEditorText() === "" ? target?.pickableChat(Number(data)) : undefined;
+			if (!chat) return undefined;
+			openChat(chat);
+			return { consume: true };
+		});
+		void recentChats(ctx.sessionManager.getSessionDir(), ctx.sessionManager.getSessionFile(), MAX_CHATS)
 			.then((chats) => target?.setChats(chats))
 			.catch(() => {});
 	});
 
 	pi.on("before_agent_start", () => screen?.hide());
+	pi.on("session_shutdown", () => stopListening?.());
 }
 
 class StartScreen implements Component {
 	private chats: Chat[] = [];
 	private frame = TOTAL_FRAMES;
 	private timer: NodeJS.Timeout | undefined;
+	private firstChatRow = 0;
 
 	constructor(
 		private readonly tui: TUI,
 		private readonly theme: Theme,
 		private visible: boolean,
 		animate: boolean,
+		private readonly openChat: (chat: Chat) => void,
 	) {
 		if (!animate) return;
 		this.frame = 0;
@@ -78,6 +92,20 @@ class StartScreen implements Component {
 	setChats(chats: Chat[]): void {
 		this.chats = chats;
 		this.tui.requestRender();
+	}
+
+	/** The chat with this number, while the prompt has the focus: menus and dialogs need the number keys themselves. */
+	pickableChat(number: number): Chat | undefined {
+		// Pi's TUI has this method, but its public type leaves it out
+		const tui: TUI & { getFocusedComponent?(): Component | null } = this.tui;
+		return this.visible && tui.getFocusedComponent?.() instanceof CustomEditor ? this.chats[number - 1] : undefined;
+	}
+
+	handleMouse(event: TuiMouseEvent): TuiMouseEventResult | undefined {
+		const chat = event.type === "click" && this.visible ? this.chats[event.y - this.firstChatRow] : undefined;
+		if (!chat) return undefined;
+		this.openChat(chat);
+		return { handled: true };
 	}
 
 	hide(): void {
@@ -98,6 +126,7 @@ class StartScreen implements Component {
 		// Room for all the chats is kept while they load, so the logo doesn't jump when they arrive.
 		const height = LOGO_HEIGHT + 1 + MAX_CHATS + 2;
 		const above = Math.max(0, Math.floor((this.tui.terminal.rows - RESERVED_ROWS - height) / 2));
+		this.firstChatRow = above + LOGO_HEIGHT + 1;
 		return [...this.renderLogo(above, width), ...this.renderChats(width)];
 	}
 
@@ -123,57 +152,17 @@ class StartScreen implements Component {
 	private renderChats(width: number): string[] {
 		if (this.chats.length === 0) return [];
 		const listWidth = Math.min(LIST_WIDTH, width - 4);
-		const lines = this.chats.map((chat) => {
+		const lines = this.chats.map((chat, index) => {
+			const key = `${this.theme.fg("accent", String(index + 1))}  `;
 			const age = formatAge(chat.modifiedAt);
-			const name = truncateToWidth(chat.name, Math.max(1, listWidth - age.length - 2), "…");
-			const gap = " ".repeat(Math.max(1, listWidth - visibleWidth(name) - age.length));
-			return center(name + gap + this.theme.fg("dim", age), width);
+			const name = truncateToWidth(chat.name, Math.max(1, listWidth - age.length - 5), "…");
+			const gap = " ".repeat(Math.max(1, listWidth - visibleWidth(name) - age.length - 3));
+			return center(key + name + gap + this.theme.fg("dim", age), width);
 		});
-		return ["", ...lines, "", center(this.theme.fg("accent", "/resume") + this.theme.fg("dim", " to open one"), width)];
+		return ["", ...lines, "", center(this.theme.fg("dim", "press a number or click · ") + this.theme.fg("accent", "/resume") + this.theme.fg("dim", " for all"), width)];
 	}
 }
 
 function center(line: string, width: number): string {
 	return truncateToWidth(" ".repeat(Math.max(0, Math.floor((width - visibleWidth(line)) / 2))) + line, width, "");
-}
-
-// Not SessionManager.list(): it parses every chat of the folder in full, which gets slow with many long ones.
-async function recentChats(dir: string, currentFile: string | undefined): Promise<Chat[]> {
-	const paths = (await readdir(dir)).filter((file) => file.endsWith(".jsonl")).map((file) => join(dir, file));
-	const files = await Promise.all(paths.map(async (path) => ({ path, modifiedAt: (await stat(path)).mtimeMs })));
-	files.sort((a, b) => b.modifiedAt - a.modifiedAt);
-
-	const chats: Chat[] = [];
-	for (const { path, modifiedAt } of files.slice(0, MAX_FILES_READ)) {
-		if (path === currentFile) continue;
-		const name = await chatName(path);
-		if (!name || name.startsWith("subagent: ")) continue;
-		chats.push({ name, modifiedAt });
-		if (chats.length === MAX_CHATS) break;
-	}
-	return chats;
-}
-
-// The last name wins. grep keeps files of tens of megabytes out of Pi's memory.
-function chatName(path: string): Promise<string | undefined> {
-	return new Promise((resolve) => {
-		execFile("grep", ["^{\"type\":\"session_info\"", path], { env: { ...process.env, LC_ALL: "C" } }, (error, stdout) => {
-			const last = stdout.trim().split("\n").pop();
-			try {
-				resolve(error || !last ? undefined : JSON.parse(last).name?.trim());
-			} catch {
-				resolve(undefined);
-			}
-		});
-	});
-}
-
-function formatAge(time: number): string {
-	const minutes = Math.floor((Date.now() - time) / 60_000);
-	if (minutes < 1) return "just now";
-	if (minutes < 60) return `${minutes}m ago`;
-	const hours = Math.floor(minutes / 60);
-	if (hours < 24) return `${hours}h ago`;
-	const days = Math.floor(hours / 24);
-	return days === 1 ? "yesterday" : `${days} days ago`;
 }
