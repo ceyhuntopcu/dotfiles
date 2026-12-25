@@ -140,6 +140,8 @@ export default function autoSessionName(pi: ExtensionAPI): void {
 	let generationController: AbortController | undefined;
 	let generationTask: Promise<void> | undefined;
 	let terminalTitleTimer: ReturnType<typeof setTimeout> | undefined;
+	// Events of the old chat can still arrive after /new closed it, and using its ctx then throws, which can quit Pi.
+	let closed = false;
 
 	function scheduleTerminalTitle(ctx: ExtensionContext): void {
 		if (terminalTitleTimer) clearTimeout(terminalTitleTimer);
@@ -150,6 +152,7 @@ export default function autoSessionName(pi: ExtensionAPI): void {
 	}
 
 	async function updateTitle(ctx: ExtensionContext, pendingUserText?: string): Promise<void> {
+		if (closed) return;
 		const model = ctx.model;
 		if (generationController || !model) return;
 
@@ -207,7 +210,7 @@ export default function autoSessionName(pi: ExtensionAPI): void {
 			try {
 				await updateTitle(ctx, pendingUserText);
 			} catch {
-				if (ctx.hasUI) ctx.ui.notify("Could not generate a semantic session title", "warning");
+				if (!closed && ctx.hasUI) ctx.ui.notify("Could not generate a semantic session title", "warning");
 			} finally {
 				generationTask = undefined;
 			}
@@ -234,6 +237,7 @@ export default function autoSessionName(pi: ExtensionAPI): void {
 	});
 
 	pi.on("session_shutdown", async () => {
+		closed = true;
 		generationController?.abort();
 		if (generationTask) await generationTask;
 		generationController = undefined;
