@@ -25,7 +25,7 @@
   "editorPaddingX": 0,
   "outputPad": 1,
   "showHardwareCursor": true,
-  "quietStartup": "header",
+  "quietStartup": true,
   "defaultProjectTrust": "always",
   "terminal": {
     "showTerminalProgress": false
