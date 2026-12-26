@@ -22,7 +22,6 @@ Pi can use any model shown by `pi --list-models`. Prefer `provider/model-id`; a 
 | inherited parent model (default) | inherited          |
 | `openai-codex/gpt-6.3-astra`     | `high`             |
 | `openai-codex/gpt-6.2-sol`       | `high`             |
-| `openai-codex/gpt-6.1-terra`     | `high`             |
 
 **Thinking budgets:** `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. These map directly to pi thinking levels.
 
